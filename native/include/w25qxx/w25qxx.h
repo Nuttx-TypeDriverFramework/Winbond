@@ -1,0 +1,27 @@
+#ifndef __MODULES_WINBOND_W25QXX_INCLUDE_W25QXX_H
+#define __MODULES_WINBOND_W25QXX_INCLUDE_W25QXX_H
+
+#include <nuttx/typed/driver.h>
+#include <stdbool.h>
+#include <stdint.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+struct w25qxx_driver_config
+{
+  uint32_t cs_id;
+  uint32_t max_hz;
+  uint8_t spi_mode;
+  bool cs_active_low;
+  uint32_t capacity_bytes;
+};
+
+OS_DRIVER_DECLARE(w25qxx_driver, struct w25qxx_driver_config);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* __MODULES_WINBOND_W25QXX_INCLUDE_W25QXX_H */
