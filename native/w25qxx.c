@@ -104,6 +104,8 @@ static os_result w25qxx_wait_ready(const w25qxx_dev_state *st,
 {
   uint8_t cmd = W25QXX_CMD_READ_SR1;
   uint8_t sr1 = W25QXX_SR1_BUSY;
+  uint32_t polls = 0u;
+  uint32_t backoff_us = 50u;
   os_spi_transfer_desc segs[2];
 
   segs[0].tx_buf = &cmd;
@@ -119,6 +121,7 @@ static os_result w25qxx_wait_ready(const w25qxx_dev_state *st,
   for (;;)
     {
       os_result res;
+      uint64_t now_ns = 0u;
 
       if (st != NULL && st->abort_requested)
         {
@@ -141,12 +144,51 @@ static os_result w25qxx_wait_ready(const w25qxx_dev_state *st,
           return W25_RES(OS_CANCELLED);
         }
 
-      if (deadline.monotonic_ns != UINT64_MAX &&
-          (deadline.monotonic_ns == 0u ||
-           os_typed_now_ns() >= deadline.monotonic_ns))
+      if (deadline.monotonic_ns != UINT64_MAX)
         {
-          return W25_RES(OS_TIMEOUT);
+          if (deadline.monotonic_ns == 0u)
+            {
+              return W25_RES(OS_TIMEOUT);
+            }
+
+          now_ns = os_typed_now_ns();
+          if (now_ns >= deadline.monotonic_ns)
+            {
+              return W25_RES(OS_TIMEOUT);
+            }
         }
+
+      if (polls < 2u)
+        {
+          polls++;
+          continue;
+        }
+
+      {
+        uint32_t wait_us = backoff_us;
+        if (deadline.monotonic_ns != UINT64_MAX)
+          {
+            uint64_t rem_us = (deadline.monotonic_ns - now_ns) / UINT64_C(1000);
+            if (rem_us == 0u)
+              {
+                wait_us = 1u;
+              }
+            else if (rem_us < (uint64_t)wait_us)
+              {
+                wait_us = (uint32_t)rem_us;
+              }
+          }
+
+        os_typed_sleep_us(wait_us);
+        if (backoff_us < 1000u)
+          {
+            backoff_us *= 2u;
+            if (backoff_us > 1000u)
+              {
+                backoff_us = 1000u;
+              }
+          }
+      }
     }
 }
 
