@@ -24,7 +24,8 @@ public sealed class W25qxxNode : IDeviceNode
         Header: W25qxxHeader,
         ConfigSymbol: "W25QXX",
         Family: MtdFamily.Ref,
-        ConfigSchema: DriverConfigSchema);
+        ConfigSchema: DriverConfigSchema,
+        PrivStateType: new CType("w25qxx_priv_storage", W25qxxHeader));
 
     public W25qxxNode(
         string name,

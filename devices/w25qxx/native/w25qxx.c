@@ -12,7 +12,6 @@
 #include <stdint.h>
 #include <string.h>
 
-#define W25QXX_MAX_DEVICES     4u
 #define W25QXX_SECTOR_BYTES    4096u
 #define W25QXX_PAGE_BYTES      256u
 #define W25QXX_ADDR_4B_LIMIT   UINT64_C(0x1000000)
@@ -46,7 +45,10 @@ typedef struct w25qxx_dev_state
   bool                                 probed;
 } w25qxx_dev_state;
 
-static w25qxx_dev_state g_w25qxx_devs[W25QXX_MAX_DEVICES];
+_Static_assert(sizeof(w25qxx_dev_state) <= sizeof(w25qxx_priv_storage),
+               "w25qxx_priv_storage too small");
+_Static_assert(_Alignof(w25qxx_dev_state) <= _Alignof(w25qxx_priv_storage),
+               "w25qxx_priv_storage alignment insufficient");
 
 static uint32_t encode_cmd_addr(uint8_t *hdr,
                                 uint8_t cmd_3b,
@@ -429,31 +431,6 @@ static const os_mtd_backend_ops g_w25qxx_mtd_ops =
   .erase    = w25qxx_mtd_erase
 };
 
-static w25qxx_dev_state *alloc_w25qxx_slot(const os_device_desc *dev)
-{
-  uint32_t i;
-
-  for (i = 0u; i < W25QXX_MAX_DEVICES; i++)
-    {
-      if (g_w25qxx_devs[i].probed && g_w25qxx_devs[i].dev == dev)
-        {
-          return &g_w25qxx_devs[i];
-        }
-    }
-
-  for (i = 0u; i < W25QXX_MAX_DEVICES; i++)
-    {
-      if (!g_w25qxx_devs[i].probed ||
-          g_w25qxx_devs[i].dev == NULL ||
-          g_w25qxx_devs[i].dev->state != OS_DEVICE_STATE_READY)
-        {
-          return &g_w25qxx_devs[i];
-        }
-    }
-
-  return NULL;
-}
-
 static os_result w25qxx_probe(const os_device_desc *dev,
                               const struct w25qxx_driver_config *cfg)
 {
@@ -468,16 +445,17 @@ static os_result w25qxx_probe(const os_device_desc *dev,
       return W25_RES(OS_INVALID_ARGUMENT);
     }
 
+  if (dev->drv_priv == 0u)
+    {
+      return W25_RES(OS_UNAVAILABLE);
+    }
+
   if (dev->parent->state != OS_DEVICE_STATE_READY)
     {
       return W25_RES(OS_DEPENDENCY_FAILED);
     }
 
-  st = alloc_w25qxx_slot(dev);
-  if (st == NULL)
-    {
-      return W25_RES(OS_NO_MEMORY);
-    }
+  st = (w25qxx_dev_state *)dev->drv_priv;
 
   memset(st, 0, sizeof(*st));
   st->backend.ops = &g_w25qxx_mtd_ops;
@@ -540,4 +518,7 @@ static os_result w25qxx_probe(const os_device_desc *dev,
   return OS_RESULT_OK;
 }
 
-OS_DRIVER(w25qxx_driver, struct w25qxx_driver_config, w25qxx_probe);
+OS_DRIVER_WITH_PRIV(w25qxx_driver,
+                    struct w25qxx_driver_config,
+                    w25qxx_priv_storage,
+                    w25qxx_probe);
