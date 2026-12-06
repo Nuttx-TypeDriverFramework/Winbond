@@ -1,11 +1,4 @@
 {
-  "formatVersion": 1,
-  "target": "NuttxModule::WinbondW25qxx",
-  "kind": "DRIVER",
-  "version": "1.0.0",
-  "sdkAbi": 1,
-  "sourceDir": "native",
-  "nativeTarget": "WinbondW25qxx::Native",
-  "depends": [],
-  "hostProject": "host/WinbondW25qxxHost.csproj"
+  "id": "Winbond.w25qxx",
+  "kind": "driver"
 }

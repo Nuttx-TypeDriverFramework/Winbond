@@ -6,4 +6,3 @@ bin/
 obj/
 __pycache__/
 *.pyc
-*_wpftmp.csproj

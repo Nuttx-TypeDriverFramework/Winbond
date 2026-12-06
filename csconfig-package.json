@@ -1,13 +1,9 @@
 {
-  "formatVersion": 1,
-  "kind": "modules",
   "id": "Winbond",
+  "kind": "modules",
   "version": "1.0.0",
   "displayName": "Winbond Electronics",
   "modules": [
-    {
-      "id": "w25qxx",
-      "manifest": "devices/w25qxx/module.json"
-    }
+    "devices/w25qxx"
   ]
 }

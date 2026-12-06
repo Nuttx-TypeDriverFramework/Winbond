@@ -1,7 +1,0 @@
-/build/
-/install/
-CMakeCache.txt
-CMakeFiles/
-bin/
-obj/
-__pycache__/
