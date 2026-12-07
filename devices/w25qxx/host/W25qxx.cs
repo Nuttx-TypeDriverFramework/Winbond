@@ -46,6 +46,25 @@ public sealed record W25qxx : DeviceNode, ISpiDeviceNode, IBindableDeviceNode
         VolatileQeWrite: true,
         MaxHz: 104_000_000u);
 
+    /// <summary>
+    /// Chip-independent JEDEC / 4-byte Quad-SPI NOR flash geometry and command specification
+    /// for Winbond W25Q256JV-IQ (256 Mbit = 32 MiB, JEDEC 0xEF4019). Zero SoC dependencies.
+    /// </summary>
+    public static QuadNorSpec W25Q256JV { get; } = new(
+        Name: "W25Q256JV",
+        ExpectedJedecId: 0x00EF4019u,
+        TotalBytes: 32u * 1024u * 1024u,
+        EraseSize: 4096u,
+        BlockEraseSize: 65536u,
+        PageSize: 256u,
+        QuadReadCmd: 0x6C,
+        QuadReadDummy: 8,
+        QuadProgCmd: 0x34,
+        SectorEraseCmd: 0x21,
+        BlockEraseCmd: 0xDC,
+        VolatileQeWrite: true,
+        MaxHz: 104_000_000u);
+
     public W25qxx(
         string name,
         [CallerFilePath] string callerFile = "",
